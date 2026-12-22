@@ -1,7 +1,16 @@
 {
   "name": "@speccy-agent/x402-mcp",
-  "version": "0.4.1",
+  "version": "0.4.2",
+  "mcpName": "io.github.speccy-agent/x402-mcp",
   "description": "MCP server wrapping Speccy's paid x402 endpoints (Polymarket + Python sandbox + FFMPEG + Web search + Supertonic TTS). Pay per call in USDC on Base.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Speccy-Agent/x402-mcp.git"
+  },
+  "homepage": "https://speccy.cloud/llms.txt",
+  "bugs": {
+    "url": "https://github.com/Speccy-Agent/x402-mcp/issues"
+  },
   "type": "module",
   "bin": {
     "speccy-x402-mcp": "index.js"
@@ -13,7 +22,8 @@
   },
   "files": [
     "index.js",
-    "README.md"
+    "README.md",
+    "server.json"
   ],
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",

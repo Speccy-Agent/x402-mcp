@@ -28,7 +28,7 @@ const paidFetch = wrapFetchWithPayment(fetch, client);
 
 const server = new McpServer({
   name: "speccy-x402",
-  version: "0.4.1",
+  version: "0.4.2",
 });
 
 // Helper: extract tx_hash from PAYMENT-RESPONSE header (set after successful settlement).

@@ -20,6 +20,9 @@ No x402 knowledge required by the agent. No wallet setup on the agent side. Just
 npm install -g @speccy-agent/x402-mcp
 ```
 
+Also listed in the official MCP Registry as `io.github.speccy-agent/x402-mcp`
+and on Glama.
+
 ## Configure
 
 Set the operator wallet key (the wallet that pays x402 per call):
@@ -72,7 +75,8 @@ The server holds one operator wallet. Each call triggers an x402 payment from th
 
 ## Source / issues
 
-- Source: github.com/speccy-ai/x402-mcp (placeholder)
+- Source: https://github.com/Speccy-Agent/x402-mcp
+- Discovery manifest for the HTTP API: https://api.speccy.cloud/.well-known/x402.json
 - Issues / feature requests: open an issue on the repo, or message @SpeccyNotifierbot on Telegram
 
 ## License

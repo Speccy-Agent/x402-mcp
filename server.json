@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.speccy-agent/x402-mcp",
+  "title": "Speccy x402",
+  "description": "Paid x402 tools for agents: web search, Python sandbox, FFmpeg, Polymarket and TTS.",
+  "repository": {
+    "url": "https://github.com/Speccy-Agent/x402-mcp",
+    "source": "github"
+  },
+  "version": "0.4.2",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@speccy-agent/x402-mcp",
+      "version": "0.4.2",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "SPECCY_MCP_WALLET_KEY",
+          "description": "Operator wallet private key (0x-prefixed) that pays x402 calls on Base mainnet.",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}
