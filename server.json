@@ -2,17 +2,17 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.speccy-agent/x402-mcp",
   "title": "Speccy x402",
-  "description": "Paid x402 tools for agents: web search, Python sandbox, FFmpeg, Polymarket and TTS.",
+  "description": "Paid x402 tools for agents: web search, Python sandbox, FFmpeg, media-info, subtitles, Whisper transcription, Polymarket and TTS.",
   "repository": {
     "url": "https://github.com/Speccy-Agent/x402-mcp",
     "source": "github"
   },
-  "version": "0.4.2",
+  "version": "0.5.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@speccy-agent/x402-mcp",
-      "version": "0.4.2",
+      "version": "0.5.0",
       "transport": {
         "type": "stdio"
       },

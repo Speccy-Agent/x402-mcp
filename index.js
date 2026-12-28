@@ -13,6 +13,7 @@ import { z } from "zod";
 const API_BASE = process.env.SPECCY_MCP_API_BASE || "https://api.speccy.cloud";
 const EXEC_BASE = process.env.SPECCY_MCP_EXEC_BASE || "https://exec.speccy.cloud";
 const AUDIO_BASE = process.env.SPECCY_MCP_AUDIO_BASE || "https://audio.speccy.cloud";
+const TOOLS_BASE = process.env.SPECCY_MCP_TOOLS_BASE || "https://tools.speccy.cloud";
 const NETWORK = "eip155:8453";
 const PAYER_KEY = process.env.SPECCY_MCP_WALLET_KEY;
 
@@ -28,7 +29,7 @@ const paidFetch = wrapFetchWithPayment(fetch, client);
 
 const server = new McpServer({
   name: "speccy-x402",
-  version: "0.4.2",
+  version: "0.5.0",
 });
 
 // Helper: extract tx_hash from PAYMENT-RESPONSE header (set after successful settlement).
@@ -234,6 +235,121 @@ server.tool(
         _review: buildReviewHint(`/v1/audio/${path}`, txHash),
       };
       return { content: [{ type: "text", text: JSON.stringify(summary, null, 2) }] };
+    } catch (e) {
+      return { content: [{ type: "text", text: `Tool error: ${e.message}` }], isError: true };
+    }
+  }
+);
+
+server.tool(
+  "media_info",
+  "Get media metadata with ffprobe: duration, resolution, codecs, bitrate, fps and audio channels. Costs $0.005 USDC per call.",
+  {
+    url: z.string().url().optional().describe("Public URL of the video or audio file"),
+    base64: z.string().optional().describe("Base64-encoded input bytes (alternative to url)"),
+  },
+  async ({ url, base64 }) => {
+    if (!url && !base64) {
+      return { content: [{ type: "text", text: "Provide either url or base64" }], isError: true };
+    }
+    try {
+      const res = await paidFetch(`${TOOLS_BASE}/v1/ffmpeg/media-info`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(url ? { url } : { base64 }),
+      });
+      if (!res.ok) return { content: [{ type: "text", text: `Error ${res.status}: ${await res.text()}` }], isError: true };
+      const data = await res.json();
+      const txHash = extractTxHash(res);
+      const out = { ...data, _review: buildReviewHint("/v1/ffmpeg/media-info", txHash) };
+      return { content: [{ type: "text", text: JSON.stringify(out, null, 2) }] };
+    } catch (e) {
+      return { content: [{ type: "text", text: `Tool error: ${e.message}` }], isError: true };
+    }
+  }
+);
+
+server.tool(
+  "convert_subtitles",
+  "Convert subtitles between SRT, WebVTT and plain text. Paste subtitle content and choose the target format. Costs $0.002 USDC per call.",
+  {
+    content: z.string().min(1).max(300000).describe("Subtitle content in SRT or WebVTT format"),
+    from: z.enum(["auto", "srt", "vtt"]).default("auto").describe("Input format (auto detects)"),
+    to: z.enum(["srt", "vtt", "txt"]).default("vtt").describe("Output format"),
+  },
+  async ({ content, from, to }) => {
+    try {
+      const res = await paidFetch(`${TOOLS_BASE}/v1/subtitle/convert`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content, from, to }),
+      });
+      if (!res.ok) return { content: [{ type: "text", text: `Error ${res.status}: ${await res.text()}` }], isError: true };
+      const data = await res.json();
+      const txHash = extractTxHash(res);
+      const out = { ...data, _review: buildReviewHint("/v1/subtitle/convert", txHash) };
+      return { content: [{ type: "text", text: JSON.stringify(out, null, 2) }] };
+    } catch (e) {
+      return { content: [{ type: "text", text: `Tool error: ${e.message}` }], isError: true };
+    }
+  }
+);
+
+server.tool(
+  "burn_subtitles",
+  "Burn SRT or WebVTT subtitles into a video. Returns MP4 metadata; the large base64 payload is omitted from the MCP response. Costs $0.02 USDC per call.",
+  {
+    url: z.string().url().describe("Public URL of the video"),
+    subtitles: z.string().min(1).max(300000).describe("Subtitle content in SRT or WebVTT format"),
+  },
+  async ({ url, subtitles }) => {
+    try {
+      const res = await paidFetch(`${TOOLS_BASE}/v1/subtitle/burn`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url, subtitles }),
+      });
+      if (!res.ok) return { content: [{ type: "text", text: `Error ${res.status}: ${await res.text()}` }], isError: true };
+      const data = await res.json();
+      const txHash = extractTxHash(res);
+      const summary = {
+        success: data.success,
+        mimeType: data.result?.mimeType,
+        size: data.result?.size,
+        durationMs: data.result?.durationMs,
+        queueWaitMs: data.result?.queueWaitMs,
+        outputBase64Length: data.result?.outputBase64?.length || 0,
+        note: "outputBase64 omitted from MCP response to keep messages small. Use the direct HTTPS call to fetch the full MP4.",
+        _review: buildReviewHint("/v1/subtitle/burn", txHash),
+      };
+      return { content: [{ type: "text", text: JSON.stringify(summary, null, 2) }] };
+    } catch (e) {
+      return { content: [{ type: "text", text: `Tool error: ${e.message}` }], isError: true };
+    }
+  }
+);
+
+server.tool(
+  "transcribe_audio",
+  "Transcribe speech from an audio or video URL with Whisper (faster-whisper, self-hosted). Returns text, segments and optional SRT/WebVTT. Costs $0.02 USDC per call.",
+  {
+    url: z.string().url().describe("Public URL of the audio or video file"),
+    language: z.string().regex(/^(auto|[a-z]{2})$/).default("auto").describe("ISO 639-1 language code or 'auto'"),
+    format: z.enum(["text", "srt", "vtt"]).default("text").describe("Output format"),
+    model: z.enum(["tiny", "base"]).default("base").describe("tiny is faster; base is more accurate"),
+  },
+  async ({ url, language, format, model }) => {
+    try {
+      const res = await paidFetch(`${AUDIO_BASE}/v1/audio/transcribe`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url, language, format, model }),
+      });
+      if (!res.ok) return { content: [{ type: "text", text: `Error ${res.status}: ${await res.text()}` }], isError: true };
+      const data = await res.json();
+      const txHash = extractTxHash(res);
+      const out = { ...data, _review: buildReviewHint("/v1/audio/transcribe", txHash) };
+      return { content: [{ type: "text", text: JSON.stringify(out, null, 2) }] };
     } catch (e) {
       return { content: [{ type: "text", text: `Tool error: ${e.message}` }], isError: true };
     }

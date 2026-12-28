@@ -1,8 +1,8 @@
 {
   "name": "@speccy-agent/x402-mcp",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "mcpName": "io.github.speccy-agent/x402-mcp",
-  "description": "MCP server wrapping Speccy's paid x402 endpoints (Polymarket + Python sandbox + FFMPEG + Web search + Supertonic TTS). Pay per call in USDC on Base.",
+  "description": "MCP server wrapping Speccy's paid x402 endpoints (Polymarket + Python sandbox + FFMPEG + media-info + subtitles + transcribe + Web search + Supertonic TTS). Pay per call in USDC on Base.",
   "repository": {
     "type": "git",
     "url": "https://github.com/Speccy-Agent/x402-mcp.git"
@@ -46,7 +46,11 @@
     "speech",
     "voice",
     "supertonic",
-    "audio"
+    "audio",
+    "media-info",
+    "subtitles",
+    "transcribe",
+    "whisper"
   ],
   "license": "MIT",
   "author": "Philip (Esla) \u2014 Speccy"
