@@ -24,7 +24,7 @@ No x402 knowledge required by the agent. No wallet setup on the agent side. Just
 npm install -g @speccy-agent/x402-mcp
 ```
 
-Also listed in the official MCP Registry as `io.github.speccy-agent/x402-mcp`
+Also listed in the official MCP Registry as `io.github.Speccy-Agent/x402-mcp`
 and on Glama.
 
 ## Configure
